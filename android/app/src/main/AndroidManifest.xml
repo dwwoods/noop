@@ -236,6 +236,29 @@
                 android:resource="@xml/noop_widget_info" />
         </receiver>
 
+        <!-- NOOP Metrics widget: three user-chosen metric tiles. The configure activity runs on placement
+             and on reconfigure so the user can pick each slot's metric. -->
+        <receiver
+            android:name="com.noop.widget.NoopMetricsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/metrics_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/noop_metrics_widget_info" />
+        </receiver>
+        <activity
+            android:name="com.noop.widget.MetricsWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NOOP"
+            android:label="@string/metrics_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Optional native phone-call alerts. The receiver only reacts to ringing/offhook/idle state
              and never reads the incoming-number extra. Delivery is gated by the Notifications screen
              settings and by the just-in-time READ_PHONE_STATE runtime permission. -->

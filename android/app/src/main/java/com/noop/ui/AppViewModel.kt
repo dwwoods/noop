@@ -647,6 +647,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     // widget reads the anchor here (the notification's honest-null contract lives in the
                     // service), keeping the two symmetric.
                     val anchorRow = widgetAnchorRow(days, logicalKey, localKey)
+                    // Calories is TODAY's own estimate, deliberately not carried over from the anchor row.
+                    val todayRowForKcal = resolveTodayRow(days, logicalKey, localKey)
                     WidgetSnapshotStore.push(
                         appContext,
                         WidgetSnapshot(
@@ -659,6 +661,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             batteryPct = live.batteryPct?.roundToInt(),
                             connected = live.connected,
                             updatedAtMs = System.currentTimeMillis(),
+                            kcal = todayRowForKcal?.activeKcalEst?.roundToInt(),
                         ),
                     )
                 }
