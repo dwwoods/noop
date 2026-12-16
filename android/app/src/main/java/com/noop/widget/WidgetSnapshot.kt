@@ -22,6 +22,9 @@ data class WidgetSnapshot(
     val connected: Boolean = false,
     /** Wall-clock millis of the last push, so the widget can show honest staleness. */
     val updatedAtMs: Long = 0L,
+    /** Today's on-device approximate energy estimate in kcal (DailyMetric.activeKcalEst of TODAY's row),
+     *  null until estimated. Feeds the NOOP Metrics widget's CALORIES tile. */
+    val kcal: Int? = null,
 )
 
 /**
@@ -48,11 +51,15 @@ object WidgetSnapshotStore {
         save(app, snap)
         PushGate.markPushed(snap)
 
-        val ids = runCatching {
-            GlanceAppWidgetManager(app).getGlanceIds(NoopGlanceWidget::class.java)
-        }.getOrDefault(emptyList())
-        if (ids.isEmpty()) return
-        runCatching { NoopGlanceWidget().updateAll(app) }
+        // Each widget is checked independently: an empty id list for one must not skip the other.
+        val manager = GlanceAppWidgetManager(app)
+        val mainIds = runCatching { manager.getGlanceIds(NoopGlanceWidget::class.java) }
+            .getOrDefault(emptyList())
+        if (mainIds.isNotEmpty()) runCatching { NoopGlanceWidget().updateAll(app) }
+
+        val metricsIds = runCatching { manager.getGlanceIds(NoopMetricsWidget::class.java) }
+            .getOrDefault(emptyList())
+        if (metricsIds.isNotEmpty()) runCatching { NoopMetricsWidget().updateAll(app) }
     }
 
     fun save(context: Context, snap: WidgetSnapshot) {
@@ -64,6 +71,7 @@ object WidgetSnapshotStore {
             .putInt("battery", snap.batteryPct ?: -1)
             .putBoolean("connected", snap.connected)
             .putLong("updatedAt", snap.updatedAtMs)
+            .putInt("kcal", snap.kcal ?: -1)
             .apply()
     }
 
@@ -77,6 +85,7 @@ object WidgetSnapshotStore {
             batteryPct = p.getInt("battery", -1).takeIf { it >= 0 },
             connected = p.getBoolean("connected", false),
             updatedAtMs = p.getLong("updatedAt", 0L),
+            kcal = p.getInt("kcal", -1).takeIf { it >= 0 },
         )
     }
 }
@@ -98,7 +107,7 @@ internal object PushGate {
         // Rest + Effort join the change-key (#516) so a freshly-scored 2x2 score lands immediately, the
         // same way recovery does — not waiting out the HR refresh window.
         "${snap.recoveryPct}|${snap.restPct}|${snap.effortPct}|" +
-            "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}"
+            "${snap.batteryPct?.div(5)}|${snap.connected}|${snap.heartRate != null}|${snap.kcal?.div(10)}"
 
     fun admit(snap: WidgetSnapshot): Boolean =
         keyOf(snap) != lastKey || snap.updatedAtMs - lastPushAtMs >= HR_REFRESH_MS

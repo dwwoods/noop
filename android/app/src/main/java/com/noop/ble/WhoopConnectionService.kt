@@ -257,6 +257,8 @@ class WhoopConnectionService : Service() {
                             batteryPct = state.batteryPct?.roundToInt(),
                             connected = state.connected,
                             updatedAtMs = System.currentTimeMillis(),
+                            // Today's energy estimate for the NOOP Metrics widget (today's row, not the carry anchor).
+                            kcal = todayRow?.activeKcalEst?.roundToInt(),
                         ),
                     )
                 }
