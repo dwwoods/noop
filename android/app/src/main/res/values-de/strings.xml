@@ -4,6 +4,8 @@
          one exists, so the two platforms read the same. -->
     <string name="widget_description">Ruhe, Ladung und Anstrengung von heute, mit Live-Herzfrequenz und Band-Akku auf einen Blick.</string>
     <string name="widget_error">Das NOOP-Widget konnte nicht gezeichnet werden. Es erholt sich beim nächsten Update.</string>
+    <string name="metrics_widget_label">NOOP Metriken</string>
+    <string name="metrics_widget_description">Drei Metriken deiner Wahl. Standard: Ladung, Kalorien und Belastung.</string>
 
     <string name="nav_today">Heute</string>
     <string name="nav_intelligence">Intelligenz</string>
